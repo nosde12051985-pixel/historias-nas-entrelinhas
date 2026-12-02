@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Histórias nas Entrelinhas</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#09090b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        :root {
+            --bg-primary: #09090b;
+            --bg-secondary: #121216;
+            --bg-card: #18181d;
+            --gold-primary: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-dark: #997a15;
+            --text-primary: #f4f4f6;
+            --text-secondary: #a1a1aa;
+            --border-subtle: rgba(212, 175, 55, 0.2);
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding-bottom: 85px;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(180deg, rgba(24,24,29,0.98) 0%, rgba(9,9,11,0.95) 100%);
+            padding: 20px 16px 16px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(10px);
+        }
+
+        .app-title {
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+
+        .app-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Container */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* Hero Banner */
+        .hero-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .hero-img-wrapper {
+            width: 100%;
+            height: 190px;
+            position: relative;
+            background: #000;
+        }
+
+        .hero-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.88;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, var(--bg-card) 10%, transparent 100%);
+            padding: 24px 16px 12px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(212, 175, 55, 0.18);
+            color: var(--gold-light);
+            border: 1px solid var(--gold-primary);
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .hero-text {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        /* Filter Pills */
+        .filters {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            scrollbar-width: none;
+        }
+
+        .filters::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-btn {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background: var(--gold-primary);
+            color: #09090b;
+            border-color: var(--gold-primary);
+        }
+
+        /* Section Title */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 8px 0 14px;
+        }
+
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--gold-light);
+        }
+
+        /* Story Cards */
+        .story-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+            transition: transform 0.15s, border-color 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .story-card:active {
+            transform: scale(0.99);
+        }
+
+        .story-card:hover {
+            border-color: var(--border-subtle);
+        }
+
+        .story-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .story-cat {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--gold-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .story-band {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .story-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .story-excerpt {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Packages */
+        .pack-card {
+            background: linear-gradient(145deg, #1b1b22 0%, #121216 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .pack-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .pack-badge {
+            background: var(--gold-primary);
+            color: #09090b;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .pack-badge.unlocked {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .pack-price {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--gold-light);
+        }
+
+        .pack-title {
+            font-size: 1.12rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .pack-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            margin-bottom: 14px;
+        }
+
+        .pack-list {
+            list-style: none;
+            margin-bottom: 16px;
+            background: rgba(0,0,0,0.25);
+            padding: 10px 12px;
+            border-radius: 10px;
+        }
+
+        .pack-list li {
+            font-size: 0.82rem;
+            color: var(--text-primary);
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .pack-list li:last-child {
+            border-bottom: none;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, var(--gold-primary), var(--gold-dark));
+            color: #09090b;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-bottom: 10px;
+            display: block;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .unlock-box {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .unlock-input {
+            flex: 1;
+            background: #09090b;
+            border: 1px solid rgba(255,255,255,0.15);
+            color: var(--text-primary);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .btn-unlock {
+            background: rgba(212, 175, 55, 0.2);
+            color: var(--gold-light);
+            border: 1px solid var(--gold-primary);
+            padding: 0 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        /* Modal Reader */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--bg-primary);
+            z-index: 100;
+            overflow-y: auto;
+            padding-bottom: 40px;
+        }
+
+        .modal.open {
+            display: block;
+        }
+
+        .modal-header {
+            position: sticky;
+            top: 0;
+            background: rgba(9,9,11,0.95);
+            backdrop-filter: blur(10px);
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .btn-back {
+            background: rgba(255,255,255,0.08);
+            color: var(--text-primary);
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--gold-light);
+            border: 1px solid var(--border-subtle);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .modal-content {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px 18px;
+        }
+
+        .reader-cat {
+            color: var(--gold-primary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .reader-title {
+            font-size: 1.55rem;
+            font-weight: 800;
+            line-height: 1.25;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .credits-box {
+            background: rgba(255,255,255,0.04);
+            border-left: 3px solid var(--gold-primary);
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+            font-size: 0.86rem;
+            line-height: 1.5;
+        }
+
+        .credits-box strong {
+            color: var(--gold-light);
+        }
+
+        .reader-section-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--gold-primary);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .reader-body {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #e4e4e7;
+            margin-bottom: 24px;
+        }
+
+        .reflection-box {
+            background: linear-gradient(145deg, rgba(212,175,55,0.12), rgba(24,24,29,0.95));
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 18px;
+            margin-top: 12px;
+        }
+
+        .reflection-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--gold-light);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .reflection-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+            font-style: italic;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(18, 18, 22, 0.98);
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 14px;
+            z-index: 60;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .nav-item.active {
+            color: var(--gold-primary);
+        }
+
+        .nav-icon {
+            font-size: 1.25rem;
+        }
+
+        .tab-view {
+            display: none;
+        }
+
+        .tab-view.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="app-title">Histórias nas Entrelinhas</div>
+    <div class="app-subtitle">As grandes narrativas por trás dos clássicos mundiais</div>
+</header>
+
+<div class="container">
+    <div id="tab-explore" class="tab-view active">
+        <div class="hero-card">
+            <div class="hero-img-wrapper">
+                <img src="capa.png" alt="Capa Histórias nas Entrelinhas" onerror="this.style.display='none'">
+                <div class="hero-overlay">
+                    <span class="hero-badge">🎵 Música & Reflexão</span>
+                    <p class="hero-text">Descubra as histórias reais e emocionantes escondidas nas letras de grandes sucessos internacionais.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="filters" id="category-filters">
+            <button class="filter-btn active" onclick="filterCategory('Todos', this)">Todos</button>
+            <button class="filter-btn" onclick="filterCategory('Luto', this)">Luto</button>
+            <button class="filter-btn" onclick="filterCategory('Superação', this)">Superação</button>
+            <button class="filter-btn" onclick="filterCategory('Família', this)">Família</button>
+            <button class="filter-btn" onclick="filterCategory('Amor', this)">Amor</button>
+        </div>
+
+        <div class="section-header">
+            <h2 class="section-title">📖 5 Histórias Gratuitas</h2>
+        </div>
+
+        <div id="free-stories-list"></div>
+    </div>
+
+    <div id="tab-packages" class="tab-view">
+        <div class="section-header">
+            <h2 class="section-title">✨ 9 Coleções Exclusivas (R$ 5,00)</h2>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.4;">
+            Adquira pacotes temáticos com 5 histórias inéditas de grandes clássicos internacionais por apenas <strong>R$ 5,00</strong> cada (45 histórias exclusivas no total). Peça pelo WhatsApp e insira o código de liberação abaixo.
+        </p>
+        <div id="packages-list"></div>
+    </div>
+
+    <div id="tab-saved" class="tab-view">
+        <div class="section-header">
+            <h2 class="section-title">🔖 Minhas Histórias Salvas</h2>
+        </div>
+        <div id="saved-stories-list"></div>
+    </div>
+</div>
+
+<div id="story-modal" class="modal">
+    <div class="modal-header">
+        <button class="btn-back" onclick="closeModal()">← Voltar</button>
+        <div class="modal-actions">
+            <button class="btn-icon" id="btn-save-story" onclick="toggleSaveCurrent()">🔖 Salvar</button>
+            <button class="btn-icon" onclick="shareCurrent()">📤 Compartilhar</button>
+        </div>
+    </div>
+    <div class="modal-content" id="modal-body"></div>
+</div>
+
+<nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('explore', this)">
+        <span class="nav-icon">🎧</span>
+        <span>Explorar</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('packages', this)">
+        <span class="nav-icon">💎</span>
+        <span>Pacotes R$ 5</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('saved', this)">
+        <span class="nav-icon">🔖</span>
+        <span>Salvos</span>
+    </button>
+</nav>
+
+<script>
+    const WHATSAPP_NUMBER = "5551993533312";
+
+    const freeStories = [
+        {
+            id: "free-1",
+            category: "Luto",
+            title: "Tears in Heaven",
+            artist: "Eric Clapton",
+            authors: "Eric Clapton e Will Jennings",
+            story: "Nascida da tragédia real da perda de seu filho de apenas quatro anos, a música retrata um pai imaginando um reencontro no céu. Na letra, ele se pergunta com profunda vulnerabilidade se o filho ainda o reconheceria e se saberia o seu nome caso se encontrassem além da vida terrena, enquanto reconhece que ainda precisa permanecer forte aqui na Terra antes de poder cruzar essa porta.",
+            reflection: "O luto não significa esquecer quem partiu, mas aprender a carregar o amor em um novo lugar dentro do peito. Mesmo diante da dor mais incompreensível, encontrar forças para continuar caminhando é a maior homenagem que podemos fazer à vida de quem amamos."
+        },
+        {
+            id: "free-2",
+            category: "Superação",
+            title: "Fast Car",
+            artist: "Tracy Chapman",
+            authors: "Tracy Chapman",
+            story: "A narrativa acompanha uma jovem que precisa abandonar a escola para cuidar do pai alcoólatra e vê em um relacionamento e em um 'carro veloz' a chance de fugir da pobreza e recomeçar em outra cidade. Com o passar dos anos, ela trabalha duro para construir um lar, mas percebe que o companheiro repetiu os mesmos vícios e omissão de seu pai, obrigando-a a tomar uma decisão corajosa por si mesma e pelos filhos.",
+            reflection: "Muitas vezes esperamos que outra pessoa ou uma mudança externa nos resgate de nossas dores, mas a verdadeira liberdade começa quando assumimos o volante da própria vida e decidimos quebrar ciclos que não nos pertencem."
+        },
+        {
+            id: "free-3",
+            category: "Família",
+            title: "Cats in the Cradle",
+            artist: "Harry Chapin",
+            authors: "Harry Chapin e Sandy Chapin",
+            story: "A história mostra a relação entre um pai sempre ocupado com o trabalho e as contas e seu filho pequeno, que só queria atenção e tempo para brincar. O pai sempre prometia que 'um dia' eles teriam tempo juntos. Anos depois, quando o pai finalmente se aposenta e liga para ver o filho já adulto, ouve exatamente as mesmas desculpas de falta de tempo que ele próprio costumava dar.",
+            reflection: "O tempo é a moeda mais valiosa que possuímos, e não há como recuperá-lo depois que passa. Aquilo que plantamos na rotina de hoje — presença ou ausência — será exatamente o que colheremos nos relacionamentos do amanhã."
+        },
+        {
+            id: "free-4",
+            category: "Luto",
+            title: "Fix You",
+            artist: "Coldplay",
+            authors: "Chris Martin, Jonny Buckland, Guy Berryman e Will Champion",
+            story: "Escrita para confortar alguém mergulhado em um luto profundo após perder o pai, a letra descreve a frustração de dar o seu melhor e sentir que não foi suficiente, além das lágrimas que escorrem quando perdemos algo insubstituível. A história evolui de um tom intimista para uma promessa silenciosa de companhia, luz e acolhimento nos momentos mais escuros.",
+            reflection: "Nem sempre conseguimos consertar a dor de quem amamos com palavras, mas a nossa presença constante e paciente pode ser a luz que guia alguém de volta para casa nos dias de tempestade."
+        },
+        {
+            id: "free-5",
+            category: "Amor",
+            title: "The Scientist",
+            artist: "Coldplay",
+            authors: "Chris Martin, Jonny Buckland, Guy Berryman e Will Champion",
+            story: "A letra conta a história de um homem totalmente dedicado à lógica, aos números e à ciência que, após o fim de um grande amor, percebe que todo o seu conhecimento racional é inútil para explicar ou curar um coração partido. Arrependido por ter complicado o que era simples, ele deseja apenas voltar ao começo.",
+            reflection: "A razão nos ajuda a entender o mundo, mas só a humildade e a vulnerabilidade nos permitem viver o amor. Nunca é tarde para reconhecer um erro e tentar recomeçar com mais simplicidade."
+        }
+    ];
+
+    const packages = [
+        {
+            id: "pack-1",
+            title: "Pacote 01: Cicatrizes do Amor e Recomeços",
+            price: "R$ 5,00",
+            code: "AMOR-749",
+            description: "Cinco histórias profundas sobre despedidas, arrependimentos, ilusões e a força necessária para recomeçar após uma perda.",
+            stories: [
+                {
+                    id: "p1-1",
+                    category: "Amor & Despedida",
+                    title: "Someone Like You",
+                    artist: "Adele",
+                    authors: "Adele Adkins e Dan Wilson",
+                    story: "Após descobrir que seu grande amor seguiu em frente e se casou, uma mulher decide aparecer de surpresa para vê-lo uma última vez. Embora ainda sinta a dor da perda e lembre das promessas do passado, ela deixa de lado o orgulho e deseja sinceramente que ele encontre a felicidade, aceitando que aquela história chegou ao fim.",
+                    reflection: "Amar de verdade também é saber soltar. Quando conseguimos desejar a felicidade de alguém que já não caminha ao nosso lado, provamos que o nosso coração finalmente começou a cicatrizar."
+                },
+                {
+                    id: "p1-2",
+                    category: "Escolhas",
+                    title: "Hotel California",
+                    artist: "Eagles",
+                    authors: "Don Felder, Don Henley e Glenn Frey",
+                    story: "Um viajante cansado encontra um hotel luxuoso e sedutor no meio do deserto. Inicialmente encantado com a beleza e a liberdade aparente do lugar, ele logo percebe que os hóspedes são prisioneiros de seus próprios excessos e ilusões, descobrindo que, embora possa fazer o 'check-out' a qualquer momento, nunca poderá realmente ir embora.",
+                    reflection: "Muitas prisões na vida não têm grades, mas sim aparências brilhantes. É preciso sabedoria para não trocar a verdadeira paz interior por prazeres passageiros que aprisionam a alma."
+                },
+                {
+                    id: "p1-3",
+                    category: "Redenção",
+                    title: "Hurt",
+                    artist: "Johnny Cash (Original: Nine Inch Nails)",
+                    authors: "Trent Reznor",
+                    story: "Na voz marcada pelo tempo de Johnny Cash, a história ganha o peso de um homem no fim da vida olhando para trás. Ele reflete sobre seu 'império de poeira', os erros cometidos, as pessoas que magoou e a efemeridade da fama e da riqueza diante do que realmente importa: os laços humanos e o perdão.",
+                    reflection: "No final da jornada, títulos, bens e aplausos perdem o valor. O que realmente permanece são as marcas de afeto que deixamos na vida das pessoas ao nosso redor."
+                },
+                {
+                    id: "p1-4",
+                    category: "Consciência",
+                    title: "Bohemian Rhapsody",
+                    artist: "Queen",
+                    authors: "Freddie Mercury",
+                    story: "Em formato de ópera dramática, a narrativa acompanha um jovem que cometeu um erro irreparável e confessa à mãe que destruiu a própria vida. Assombrado pela culpa, pelo medo do julgamento e pela sensação de que 'nada mais importa', ele enfrenta uma batalha interna entre o desespero e a aceitação de seu destino.",
+                    reflection: "Fugir das consequências dos nossos atos só aumenta o peso da culpa. Encarar a verdade de frente, por mais dolorosa que seja, é o primeiro passo para encontrar paz na consciência."
+                },
+                {
+                    id: "p1-5",
+                    category: "Amizade & Saudade",
+                    title: "Wish You Were Here",
+                    artist: "Pink Floyd",
+                    authors: "David Gilmour e Roger Waters",
+                    story: "Inspirada no ex-integrante Syd Barrett, que se afastou da banda após problemas de saúde mental, a música é uma carta aberta de saudade e empatia. A letra questiona se o amigo ainda consegue distinguir o céu do inferno, trocando a segurança de uma 'gaiola' pela coragem de viver intensamente, lamentando sua ausência.",
+                    reflection: "A ausência de alguém querido deixa um vazio que nada preenche, mas também nos lembra de valorizar e cuidar da saúde mental e emocional daqueles que ainda estão por perto."
+                }
+            ]
+        },
+        {
+            id: "pack-2",
+            title: "Pacote 02: Esperança nos Dias Difíceis",
+            price: "R$ 5,00",
+            code: "LUZ-832",
+            description: "Cinco clássicos que trazem conforto, amizade incondicional, fé e luz para atravessar tempestades emocionais.",
+            stories: [
+                {
+                    id: "p2-1",
+                    category: "Consolo",
+                    title: "Let It Be",
+                    artist: "The Beatles",
+                    authors: "Paul McCartney e John Lennon",
+                    story: "Em um período de forte tensão e crise pessoal durante o fim dos Beatles, Paul McCartney sonhou com sua falecida mãe, Mary, que lhe disse com serenidade para não se preocupar, pois tudo ficaria bem. A letra transforma esse momento de consolo em uma mensagem universal de paz para quem enfrenta momentos de escuridão.",
+                    reflection: "Quando o controle escapa das nossas mãos e a ansiedade aperta, aceitar o fluxo da vida e confiar que a tempestade vai passar traz a clareza necessária para seguir em frente."
+                },
+                {
+                    id: "p2-2",
+                    category: "Amizade",
+                    title: "Bridge Over Troubled Water",
+                    artist: "Simon & Garfunkel",
+                    authors: "Paul Simon",
+                    story: "A canção é uma declaração de amizade incondicional. O narrador se dirige a alguém que está cansado, sentindo-se pequeno e com lágrimas nos olhos, prometendo deitar-se como uma ponte sobre águas turbulentas para que o amigo possa atravessar em segurança e encontrar conforto.",
+                    reflection: "Todos nós precisamos de alguém que seja ponte nos dias de tormenta — e, nos dias de calmaria, temos a oportunidade de ser essa ponte firme para quem está prestes a desabar."
+                },
+                {
+                    id: "p2-3",
+                    category: "Arrependimento",
+                    title: "Yesterday",
+                    artist: "The Beatles",
+                    authors: "Paul McCartney e John Lennon",
+                    story: "Um homem acorda percebendo que a pessoa que ele amava partiu repentinamente por causa de algo que ele disse sem pensar. Olhando para trás com nostalgia, ele percebe como 'ontem' todos os seus problemas pareciam distantes e o amor era um jogo fácil, enquanto hoje precisa lidar com a sombra da solidão.",
+                    reflection: "Palavras ditas no calor da emoção podem deixar marcas permanentes. Valorizar o presente e cuidar da forma como tratamos quem amamos evita o peso do arrependimento no futuro."
+                },
+                {
+                    id: "p2-4",
+                    category: "Resiliência",
+                    title: "Hallelujah",
+                    artist: "Jeff Buckley (Original: Leonard Cohen)",
+                    authors: "Leonard Cohen",
+                    story: "A história explora a complexidade do amor humano, misturando fé, paixão, quedas e decepções. O narrador reconhece que o amor não é uma marcha triunfal de vitória, mas sim um caminho imperfeito, muitas vezes frio e quebrado, onde ainda assim é possível erguer um 'aleluia' sincero.",
+                    reflection: "A beleza da vida não está na perfeição, mas na capacidade de agradecer e encontrar significado mesmo quando estamos quebrados por dentro."
+                },
+                {
+                    id: "p2-5",
+                    category: "Humanidade",
+                    title: "Imagine",
+                    artist: "John Lennon",
+                    authors: "John Lennon e Yoko Ono",
+                    story: "A letra convida o ouvinte a fechar os olhos e visualizar um mundo sem fronteiras, sem ganância, sem fome e sem motivos para guerras. O narrador reconhece que pode ser chamado de 'sonhador', mas afirma com esperança que não está sozinho e que a união humana pode transformar essa visão em realidade.",
+                    reflection: "Toda grande transformação no mundo começa na mente de alguém que ousou imaginar uma realidade mais justa e compassiva antes que ela existisse."
+                }
+            ]
+        },
+        {
+            id: "pack-3",
+            title: "Pacote 03: Jornadas de Superação e Propósito",
+            price: "R$ 5,00",
+            code: "FORCA-915",
+            description: "Cinco narrativas sobre o valor do tempo, empatia com o próximo, amor-próprio e a coragem de mudar o próprio destino.",
+            stories: [
+                {
+                    id: "p3-1",
+                    category: "Empatia",
+                    title: "Piano Man",
+                    artist: "Billy Joel",
+                    authors: "Billy Joel",
+                    story: "Baseada na época em que Billy Joel trabalhou em um bar de Los Angeles, a música retrata personagens solitários — um barman que sonha em ser ator, um escritor que nunca termina seu livro, um homem preso em um emprego sem futuro — que se reúnem ao redor do piano aos sábados para esquecer a vida por algumas horas.",
+                    reflection: "Cada pessoa que cruzamos na rua carrega sonhos adiados e batalhas silenciosas. Ter empatia pelas histórias invisíveis dos outros torna a nossa própria caminhada mais humana."
+                },
+                {
+                    id: "p3-2",
+                    category: "Conexão",
+                    title: "The Sound of Silence",
+                    artist: "Simon & Garfunkel",
+                    authors: "Paul Simon",
+                    story: "Escrita no início dos anos 1960, a narrativa descreve pessoas falando sem realmente se comunicar, ouvindo sem escutar e adorando ídolos vazios construídos por elas mesmas, enquanto o 'silêncio' da indiferença cresce como uma doença na sociedade.",
+                    reflection: "Estar rodeado de barulho e informação não significa estar conectado. A verdadeira cura para o isolamento começa quando paramos para ouvir o outro com atenção genuína."
+                },
+                {
+                    id: "p3-3",
+                    category: "Mudança",
+                    title: "Landslide",
+                    artist: "Fleetwood Mac",
+                    authors: "Stevie Nicks",
+                    story: "Em um momento de crise pessoal e dúvida sobre o futuro, a narradora olha para seu reflexo nas montanhas cobertas de neve e se pergunta se conseguirá lidar com as mudanças da vida e com o envelhecimento, concluindo que o tempo nos torna mais sábios e fortes.",
+                    reflection: "O medo de mudar e envelhecer faz parte da condição humana, mas é justamente nas encruzilhadas da vida que descobrimos uma força interior que não sabíamos ter."
+                },
+                {
+                    id: "p3-4",
+                    category: "Amor-Próprio",
+                    title: "Tears Dry on Their Own",
+                    artist: "Amy Winehouse",
+                    authors: "Amy Winehouse, Nickolas Ashford e Valerie Simpson",
+                    story: "A letra mostra uma mulher lidando com o fim de um relacionamento intenso e conturbado. Mesmo sentindo a dor da rejeição e reconhecendo suas próprias falhas, ela enxuga as próprias lágrimas e decide que não vai se destruir por alguém que não soube ficar.",
+                    reflection: "Chorar faz parte do processo de cura, mas secar as próprias lágrimas e escolher o amor-próprio é o momento em que a superação realmente começa."
+                },
+                {
+                    id: "p3-5",
+                    category: "Propósito",
+                    title: "Time",
+                    artist: "Pink Floyd",
+                    authors: "David Gilmour, Roger Waters, Richard Wright e Nick Mason",
+                    story: "A história alerta sobre como passamos a juventude desperdiçando horas preciosas esperando que algo aconteça, até que um dia olhamos para trás e percebemos que dez anos se passaram sem que tivéssemos tomado as rédeas do nosso próprio destino.",
+                    reflection: "A vida não é um ensaio para um grande dia que ainda vai chegar; o palco já está montado hoje, e cada minuto vivido com propósito é uma vitória contra o arrependimento."
+                }
+            ]
+        },
+        {
+            id: "pack-4",
+            title: "Pacote 04: Clássicos da Liberdade e Rebeldia",
+            price: "R$ 5,00",
+            code: "LIVRE-408",
+            description: "Cinco hinos imortais sobre romper correntes, enfrentar o medo, viver sem máscaras e defender a própria essência.",
+            stories: [
+                {
+                    id: "p4-1",
+                    category: "Liberdade",
+                    title: "I Want to Break Free",
+                    artist: "Queen",
+                    authors: "John Deacon",
+                    story: "Com energia vibrante, a letra expressa o grito de alguém que despertou de uma ilusão e percebeu que não precisa mais viver preso a expectativas ou relacionamentos sufocantes. O narrador declara que aprendeu a caminhar com as próprias pernas e que nada o impedirá de ser quem realmente é.",
+                    reflection: "A verdadeira liberdade começa dentro de nós, no instante em que decidimos abandonar papéis que não nos cabem para viver com autenticidade."
+                },
+                {
+                    id: "p4-2",
+                    category: "Coragem",
+                    title: "Born to Run",
+                    artist: "Bruce Springsteen",
+                    authors: "Bruce Springsteen",
+                    story: "A canção retrata jovens trabalhadores presos em uma cidade sem perspectivas que sonham em pegar a estrada ao pôr do sol em busca de uma vida mais digna e cheia de sentido. É um retrato apaixonado da juventude que recusa aceitar um destino medíocre.",
+                    reflection: "Mesmo quando o ambiente ao nosso redor parece limitar nossos sonhos, manter viva a coragem de buscar novos horizontes é o que nos mantém verdadeiramente vivos."
+                },
+                {
+                    id: "p4-3",
+                    category: "Autenticidade",
+                    title: "Creep",
+                    artist: "Radiohead",
+                    authors: "Thom Yorke, Jonny Greenwood, Colin Greenwood, Ed O'Brien, Philip Selway, Albert Hammond e Mike Hazlewood",
+                    story: "A história revela a vulnerabilidade de alguém que se sente deslocado e inferior diante de uma pessoa que admira profundamente. O narrador confessa suas inseguranças e o sentimento de não pertencer àquele lugar, transformando sua fragilidade em uma das confissões mais honestas da música.",
+                    reflection: "Todos nós já nos sentimos inadequados em algum momento, mas nossas imperfeições não diminuem nosso valor — elas apenas nos tornam humanos."
+                },
+                {
+                    id: "p4-4",
+                    category: "Identidade",
+                    title: "It's My Life",
+                    artist: "Bon Jovi",
+                    authors: "Jon Bon Jovi, Richie Sambora e Max Martin",
+                    story: "Inspirada na determinação de assumir o controle do próprio destino sem esperar aprovação externa, a letra afirma que a vida acontece agora e que não há tempo a perder vivendo à sombra do medo ou das opiniões alheias.",
+                    reflection: "Ninguém viverá a nossa história por nós. Assumir a responsabilidade pelas próprias escolhas é o preço e a glória de ser protagonista da própria vida."
+                },
+                {
+                    id: "p4-5",
+                    category: "Superação",
+                    title: "Eye of the Tiger",
+                    artist: "Survivor",
+                    authors: "Frankie Sullivan e Jim Peterik",
+                    story: "Criada para retratar a jornada de um lutador que precisa recuperar a fome de vencer após alcançar o conforto, a música narra a disciplina de levantar após cada queda, manter o foco diante dos desafios e sobreviver à pressão sem perder a garra.",
+                    reflection: "O sucesso pode adormecer nossa determinação, mas é na adversidade que reencontramos o brilho nos olhos e a disciplina para recomeçar."
+                }
+            ]
+        },
+        {
+            id: "pack-5",
+            title: "Pacote 05: Laços Eternos: Família e Raízes",
+            price: "R$ 5,00",
+            code: "RAIZ-621",
+            description: "Cinco músicas emocionantes sobre pais, filhos, memórias de infância e o valor das nossas origens.",
+            stories: [
+                {
+                    id: "p5-1",
+                    category: "Família",
+                    title: "Father and Son",
+                    artist: "Cat Stevens",
+                    authors: "Cat Stevens (Yusuf Islam)",
+                    story: "Em um diálogo comovente entre duas gerações, um pai tenta aconselhar seu filho jovem a ter paciência e construir sua vida com calma, enquanto o filho sente a urgência de partir, errar por conta própria e descobrir seu próprio caminho no mundo.",
+                    reflection: "O conflito entre gerações nasce, muitas vezes, do mesmo amor: o pai quer proteger da dor que já conhece, e o filho precisa viver a própria jornada para amadurecer."
+                },
+                {
+                    id: "p5-2",
+                    category: "Raízes",
+                    title: "Take Me Home, Country Roads",
+                    artist: "John Denver",
+                    authors: "Bill Danoff, Taffy Nivert e John Denver",
+                    story: "A canção celebra a nostalgia profunda pela terra natal e pelas memórias simples da vida no campo. Ao dirigir por estradas antigas, o narrador sente o chamado das suas raízes e a paz de voltar para o lugar onde realmente pertence.",
+                    reflection: "Por mais longe que a vida nos leve, existe sempre um lugar dentro da nossa memória que nos lembra quem somos e de onde viemos."
+                },
+                {
+                    id: "p5-3",
+                    category: "Infância",
+                    title: "Sweet Child O' Mine",
+                    artist: "Guns N' Roses",
+                    authors: "Axl Rose, Slash, Izzy Stradlin, Duff McKagan e Steven Adler",
+                    story: "A letra descreve um sorriso capaz de transportar alguém de volta às lembranças mais puras e seguras da infância, onde o céu era azul e o mundo parecia acolhedor, contrastando com as tempestades da vida adulta.",
+                    reflection: "Certas pessoas e afetos têm o poder raro de despertar a criança que ainda vive dentro de nós, trazendo leveza mesmo nos dias mais nublados."
+                },
+                {
+                    id: "p5-4",
+                    category: "Homenagem",
+                    title: "Isn't She Lovely",
+                    artist: "Stevie Wonder",
+                    authors: "Stevie Wonder",
+                    story: "Escrita para celebrar o nascimento de sua filha Aisha, a música transborda alegria, gratidão e encantamento diante do milagre de uma nova vida chegando ao mundo, registrando até o choro e as risadas da bebê na gravação original.",
+                    reflection: "A chegada de uma nova vida renova nossa esperança no mundo e nos lembra que o amor puro é a maior riqueza que podemos experimentar."
+                },
+                {
+                    id: "p5-5",
+                    category: "Luto & Memória",
+                    title: "Supermarket Flowers",
+                    artist: "Ed Sheeran",
+                    authors: "Ed Sheeran, Johnny McDaid e Benjamin Levin",
+                    story: "Escrita sob a perspectiva da mãe do cantor após a morte de sua avó, a letra retrata o momento silencioso e doloroso de arrumar o quarto do hospital, recolher as flores simples do supermercado e despedir-se de alguém que dedicou a vida a cuidar da família.",
+                    reflection: "Os gestos mais simples do cotidiano — como arrumar um quarto ou guardar uma lembrança — carregam o peso sagrado do amor que permanece após a partida."
+                }
+            ]
+        },
+        {
+            id: "pack-6",
+            title: "Pacote 06: Noites de Nostalgia e Saudade",
+            price: "R$ 5,00",
+            code: "NOITE-357",
+            description: "Cinco clássicos envolventes sobre lembranças que atravessam décadas, despedidas silenciosas e a beleza da saudade.",
+            stories: [
+                {
+                    id: "p6-1",
+                    category: "Saudade",
+                    title: "November Rain",
+                    artist: "Guns N' Roses",
+                    authors: "Axl Rose",
+                    story: "Uma narrativa épica sobre a fragilidade do amor diante do tempo e das mudanças. O narrador reflete que nada dura para sempre — nem mesmo a fria chuva de novembro — e que todo coração precisa de um espaço para respirar e curar suas feridas.",
+                    reflection: "Até as tempestades mais longas têm fim, mas todo relacionamento exige cuidado e espaço para que o amor não sufoque."
+                },
+                {
+                    id: "p6-2",
+                    category: "Memória",
+                    title: "Summer of '69",
+                    artist: "Bryan Adams",
+                    authors: "Bryan Adams e Jim Vallance",
+                    story: "Um homem olha para trás e recorda o verão inesquecível em que comprou sua primeira guitarra, formou uma banda com amigos e viveu os melhores dias de sua juventude, percebendo que aquelas memórias continuam vivas mesmo décadas depois.",
+                    reflection: "Os momentos mais marcantes da vida raramente são os mais caros, mas sim aqueles vividos com intensidade, amizade e sonhos compartilhados."
+                },
+                {
+                    id: "p6-3",
+                    category: "Despedida",
+                    title: "Angie",
+                    artist: "The Rolling Stones",
+                    authors: "Mick Jagger e Keith Richards",
+                    story: "Em um tom íntimo e melancólico, dois amantes encaram o fim inevitável de um relacionamento desgastado pelo tempo e pelas dificuldades financeiras e emocionais. Sem raiva, eles reconhecem que ainda se amam, mas que chegou a hora de dizer adeus.",
+                    reflection: "Nem toda história termina por falta de amor; às vezes, o amadurecimento exige reconhecer que dois caminhos precisam seguir em direções diferentes."
+                },
+                {
+                    id: "p6-4",
+                    category: "Nostalgia",
+                    title: "The Night We Met",
+                    artist: "Lord Huron",
+                    authors: "Ben Schneider",
+                    story: "Assombrado pelas lembranças de um amor perdido, o narrador confessa que não sabe o que fazer com tanta saudade e deseja poder voltar exatamente à noite em que conheceu aquela pessoa — não para reviver o romance, mas para evitar a dor da perda.",
+                    reflection: "A saudade pode nos prender ao passado se tentarmos reescrever o que já aconteceu, mas também prova o quanto fomos capazes de sentir profundamente."
+                },
+                {
+                    id: "p6-5",
+                    category: "Reflexão",
+                    title: "Dust in the Wind",
+                    artist: "Kansas",
+                    authors: "Kerry Livgren",
+                    story: "Inspirada em reflexões filosóficas sobre a brevidade da existência humana, a canção lembra que todas as nossas conquistas, riquezas e preocupações são passageiras como poeira ao vento diante da eternidade do universo.",
+                    reflection: "Reconhecer nossa pequenez diante do tempo não deve gerar tristeza, mas humildade para valorizar o presente e não desperdiçar energia com vaidades."
+                }
+            ]
+        },
+        {
+            id: "pack-7",
+            title: "Pacote 07: Vozes pela Paz e Humanidade",
+            price: "R$ 5,00",
+            code: "PAZ-894",
+            description: "Cinco canções históricas que denunciaram injustiças, tocaram consciências e pediram um mundo mais humano.",
+            stories: [
+                {
+                    id: "p7-1",
+                    category: "Humanidade",
+                    title: "Zombie",
+                    artist: "The Cranberries",
+                    authors: "Dolores O'Riordan",
+                    story: "Escrita após um atentado trágico na Inglaterra que tirou a vida de duas crianças, a música expressa a revolta diante da violência sem sentido que se repete geração após geração, questionando como seres humanos podem se tornar insensíveis ao sofrimento inocente.",
+                    reflection: "A indiferença diante da dor do outro é o que permite que a violência continue. Manter a empatia viva é um ato de resistência."
+                },
+                {
+                    id: "p7-2",
+                    category: "Esperança",
+                    title: "Wind of Change",
+                    artist: "Scorpions",
+                    authors: "Klaus Meine",
+                    story: "Inspirada na atmosfera histórica do fim da Guerra Fria e da queda do Muro de Berlim, a letra retrata o sentimento de esperança de milhões de pessoas vendo barreiras históricas caírem e o mundo respirar um novo tempo de diálogo e liberdade.",
+                    reflection: "Mesmo os muros que parecem eternos podem ruir quando o desejo humano por liberdade e paz fala mais alto."
+                },
+                {
+                    id: "p7-3",
+                    category: "Compaixão",
+                    title: "Heal the World",
+                    artist: "Michael Jackson",
+                    authors: "Michael Jackson",
+                    story: "A canção é um apelo emocionado para que cuidemos das crianças, dos vulneráveis e do planeta. A letra lembra que há amor suficiente no coração humano para curar as feridas do mundo se escolhermos estender a mão em vez de virar o rosto.",
+                    reflection: "Mudar o mundo inteiro pode parecer impossível, mas curar a dor de quem está ao nosso alcance já transforma uma vida inteira."
+                },
+                {
+                    id: "p7-4",
+                    category: "Consciência",
+                    title: "Another Day in Paradise",
+                    artist: "Phil Collins",
+                    authors: "Phil Collins",
+                    story: "A narrativa descreve o encontro entre um homem apressado e uma mulher em situação de rua pedindo ajuda. Ao ignorá-la e seguir seu caminho confortável, ele reflete sobre a cegueira social que nos faz tratar a miséria alheia como parte comum da paisagem.",
+                    reflection: "O verdadeiro teste do nosso caráter está na forma como tratamos aqueles que não têm nada a nos oferecer em troca."
+                },
+                {
+                    id: "p7-5",
+                    category: "Justiça",
+                    title: "Blowin' in the Wind",
+                    artist: "Bob Dylan",
+                    authors: "Bob Dylan",
+                    story: "Por meio de perguntas poéticas e profundas sobre guerra, liberdade e preconceito, a canção questiona quantas vidas precisam ser perdidas até que a humanidade aprenda a viver em paz, sugerindo que as respostas já estão diante de nós, mas nos recusamos a enxergar.",
+                    reflection: "As respostas para os maiores dilemas humanos não estão escondidas — elas apenas esperam que tenhamos coragem de agir com compaixão."
+                }
+            ]
+        },
+        {
+            id: "pack-8",
+            title: "Pacote 08: Amor Intenso e Paixões Inesquecíveis",
+            price: "R$ 5,00",
+            code: "PAIXAO-519",
+            description: "Cinco declarações imortais sobre devoção, entrega, parceria e o amor que resiste ao tempo.",
+            stories: [
+                {
+                    id: "p8-1",
+                    category: "Amor",
+                    title: "I Will Always Love You",
+                    artist: "Whitney Houston (Original: Dolly Parton)",
+                    authors: "Dolly Parton",
+                    story: "Escrita originalmente como uma despedida profissional e afetiva cheia de gratidão, a canção retrata alguém que escolhe partir para não atrapalhar o crescimento da pessoa amada, desejando-lhe toda a felicidade do mundo sem guardar mágoas.",
+                    reflection: "O amor mais maduro não exige posse; ele celebra a luz do outro mesmo quando os caminhos precisam se separar."
+                },
+                {
+                    id: "p8-2",
+                    category: "Devoção",
+                    title: "Your Song",
+                    artist: "Elton John",
+                    authors: "Elton John e Bernie Taupin",
+                    story: "Com simplicidade tocante, a letra mostra alguém que não tem riquezas materiais para oferecer, mas coloca todo o seu coração em uma canção sincera para agradecer pela existência da pessoa que ilumina sua vida.",
+                    reflection: "Os presentes mais valiosos da vida não vêm embrulhados em luxo, mas na sinceridade de quem dedica seu tempo e afeto a nós."
+                },
+                {
+                    id: "p8-3",
+                    category: "Parceria",
+                    title: "Stand by Me",
+                    artist: "Ben E. King",
+                    authors: "Ben E. King, Jerry Leiber e Mike Stoller",
+                    story: "A canção afirma que, mesmo que a noite caia, a terra trema e o céu desabe, não haverá medo algum desde que a pessoa amada permaneça ao lado como porto seguro e companhia fiel.",
+                    reflection: "As tempestades da vida perdem metade de sua força quando temos alguém segurando a nossa mão com lealdade."
+                },
+                {
+                    id: "p8-4",
+                    category: "Entrega",
+                    title: "All of Me",
+                    artist: "John Legend",
+                    authors: "John Legend e Toby Gad",
+                    story: "Uma declaração sobre amar alguém por inteiro — incluindo suas imperfeições, inseguranças e contradições. A letra celebra a beleza de um relacionamento real onde ambos se aceitam exatamente como são.",
+                    reflection: "Amar não é idealizar alguém perfeito, mas acolher com ternura todas as curvas e imperfeições de um ser humano real."
+                },
+                {
+                    id: "p8-5",
+                    category: "Eternidade",
+                    title: "Unchained Melody",
+                    artist: "The Righteous Brothers",
+                    authors: "Alex North e Hy Zaret",
+                    story: "Marcada pela saudade profunda da distância, a música expressa o anseio de reencontrar a pessoa amada após uma longa espera, perguntando com vulnerabilidade se o amor ainda permanece vivo do outro lado.",
+                    reflection: "Quando o sentimento é verdadeiro, nem a distância física nem a passagem dos anos conseguem apagar o vínculo entre duas almas."
+                }
+            ]
+        },
+        {
+            id: "pack-9",
+            title: "Pacote 09: Sabedoria, Tempo e Sentido da Vida",
+            price: "R$ 5,00",
+            code: "TEMPO-263",
+            description: "Cinco obras-primas filosóficas sobre escolhas, envelhecer com dignidade e encontrar sentido na jornada.",
+            stories: [
+                {
+                    id: "p9-1",
+                    category: "Sabedoria",
+                    title: "My Way",
+                    artist: "Frank Sinatra",
+                    authors: "Paul Anka, Claude François e Jacques Revaux",
+                    story: "No crepúsculo de sua trajetória, um homem olha para a vida que construiu com serenidade e orgulho. Ele reconhece que cometeu erros e enfrentou tempestades, mas celebra o fato de ter vivido com coragem, fidelidade aos seus princípios e do seu próprio jeito.",
+                    reflection: "A maior paz que podemos alcançar no fim da vida é olhar no espelho e saber que fomos fiéis à nossa própria consciência."
+                },
+                {
+                    id: "p9-2",
+                    category: "Gratidão",
+                    title: "What a Wonderful World",
+                    artist: "Louis Armstrong",
+                    authors: "Bob Thiele e George David Weiss",
+                    story: "Lançada em uma época conturbada por conflitos e divisões sociais, a canção convida o ouvinte a desacelerar e observar a beleza cotidiana: as árvores verdes, o céu azul, o aperto de mão entre amigos e o crescimento das crianças.",
+                    reflection: "A felicidade muitas vezes não exige que o mundo inteiro mude, mas que aprendamos a enxergar a beleza simples que já nos cerca hoje."
+                },
+                {
+                    id: "p9-3",
+                    category: "Sentido",
+                    title: "Stairway to Heaven",
+                    artist: "Led Zeppelin",
+                    authors: "Jimmy Page e Robert Plant",
+                    story: "A narrativa alegórica acompanha alguém que acredita que tudo o que brilha é ouro e que é possível comprar uma escada para o céu, descobrindo ao longo da jornada que o verdadeiro significado está nas escolhas espirituais e que nunca é tarde para mudar de caminho.",
+                    reflection: "Nem tudo o que reluz traz plenitude; o verdadeiro tesouro da existência está nas escolhas que alimentam nossa alma."
+                },
+                {
+                    id: "p9-4",
+                    category: "Jornada",
+                    title: "The Long and Winding Road",
+                    artist: "The Beatles",
+                    authors: "Paul McCartney e John Lennon",
+                    story: "A letra retrata uma estrada longa e cheia de curvas que sempre conduz de volta à mesma porta, simbolizando os desafios, as separações e a busca incessante por um lugar de paz e reencontro.",
+                    reflection: "Os caminhos mais longos e sinuosos da vida são justamente aqueles que nos ensinam paciência e nos preparam para valorizar o destino."
+                },
+                {
+                    id: "p9-5",
+                    category: "Presença",
+                    title: "Forever Young",
+                    artist: "Alphaville",
+                    authors: "Marian Gold, Bernhard Lloyd e Frank Mertens",
+                    story: "Escrita sob a sombra do medo nuclear dos anos 1980, a canção reflete sobre a brevidade da juventude e o desejo de aproveitar intensamente cada instante, dançando e sonhando enquanto o tempo avança.",
+                    reflection: "Permanecer jovem não depende da idade no documento, mas de manter viva a curiosidade, a capacidade de sonhar e o entusiasmo pela vida."
+                }
+            ]
+        }
+    ];
+
+    let currentCategory = "Todos";
+    let currentStory = null;
+    let savedIds = JSON.parse(localStorage.getItem("saved_music_stories") || "[]");
+    let unlockedPacks = JSON.parse(localStorage.getItem("unlocked_music_packs") || "[]");
+
+    function getAllStories() {
+        let all = [...freeStories];
+        packages.forEach(p => {
+            if (unlockedPacks.includes(p.id)) {
+                all = all.concat(p.stories);
+            }
+        });
+        return all;
+    }
+
+    function renderFreeStories() {
+        const container = document.getElementById("free-stories-list");
+        const filtered = currentCategory === "Todos"
+            ? freeStories
+            : freeStories.filter(s => s.category === currentCategory);
+
+        container.innerHTML = filtered.map(s => `
+            <div class="story-card" onclick="openStory('${s.id}')">
+                <div class="story-meta">
+                    <span class="story-cat">${s.category}</span>
+                    <span class="story-band">${s.artist}</span>
+                </div>
+                <div class="story-title">${s.title}</div>
+                <div class="story-excerpt">${s.story}</div>
+            </div>
+        `).join("");
+    }
+
+    function filterCategory(cat, btn) {
+        currentCategory = cat;
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderFreeStories();
+    }
+
+    function renderPackages() {
+        const container = document.getElementById("packages-list");
+        container.innerHTML = packages.map(pack => {
+            const isUnlocked = unlockedPacks.includes(pack.id);
+            const waText = encodeURIComponent(`Olá! Gostaria de adquirir o *${pack.title}* (${pack.price}) do app Histórias nas Entrelinhas.`);
+            const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`;
+
+            return `
+                <div class="pack-card">
+                    <div class="pack-header">
+                        <div>
+                            <span class="pack-badge ${isUnlocked ? 'unlocked' : ''}">
+                                ${isUnlocked ? '✓ Desbloqueado' : '5 Histórias Exclusivas'}
+                            </span>
+                            <div class="pack-title">${pack.title}</div>
+                        </div>
+                        <div class="pack-price">${pack.price}</div>
+                    </div>
+                    <p class="pack-desc">${pack.description}</p>
+                    <ul class="pack-list">
+                        ${pack.stories.map(st => `
+                            <li style="${isUnlocked ? 'cursor:pointer; color: var(--gold-light);' : ''}" 
+                                ${isUnlocked ? `onclick="openStory('${st.id}')"` : ''}>
+                                ${isUnlocked ? '📖' : '🔒'} <strong>${st.title}</strong> — ${st.artist}
+                            </li>
+                        `).join("")}
+                    </ul>
+                    ${!isUnlocked ? `
+                        <a href="${waUrl}" target="_blank" class="btn-primary">
+                            💬 Pedir Pacote no WhatsApp (${pack.price})
+                        </a>
+                        <div class="unlock-box">
+                            <input type="text" id="input-${pack.id}" class="unlock-input" placeholder="Código de liberação">
+                            <button class="btn-unlock" onclick="unlockPack('${pack.id}', '${pack.code}')">Liberar</button>
+                        </div>
+                    ` : `
+                        <p style="font-size: 0.82rem; color: var(--success); font-weight: 600; text-align: center;">
+                            Toque em qualquer música acima para ler a história completa!
+                        </p>
+                    `}
+                </div>
+            `;
+        }).join("");
+    }
+
+    function unlockPack(packId, correctCode) {
+        const input = document.getElementById(`input-${packId}`);
+        const val = input.value.trim().toUpperCase();
+        if (val === correctCode) {
+            unlockedPacks.push(packId);
+            localStorage.setItem("unlocked_music_packs", JSON.stringify(unlockedPacks));
+            alert("Pacote desbloqueado com sucesso! Boa leitura.");
+            renderPackages();
+        } else {
+            alert("Código inválido. Verifique o código enviado pelo WhatsApp e tente novamente.");
+        }
+    }
+
+    function renderSaved() {
+        const container = document.getElementById("saved-stories-list");
+        const all = getAllStories();
+        const saved = all.filter(s => savedIds.includes(s.id));
+
+        if (saved.length === 0) {
+            container.innerHTML = `<div class="empty-state">Você ainda não salvou nenhuma história.<br>Toque em "Salvar" durante a leitura para guardar suas favoritas aqui.</div>`;
+            return;
+        }
+
+        container.innerHTML = saved.map(s => `
+            <div class="story-card" onclick="openStory('${s.id}')">
+                <div class="story-meta">
+                    <span class="story-cat">${s.category}</span>
+                    <span class="story-band">${s.artist}</span>
+                </div>
+                <div class="story-title">${s.title}</div>
+                <div class="story-excerpt">${s.story}</div>
+            </div>
+        `).join("");
+    }
+
+    function openStory(id) {
+        const all = getAllStories();
+        currentStory = all.find(s => s.id === id);
+        if (!currentStory) return;
+
+        const isSaved = savedIds.includes(currentStory.id);
+        document.getElementById("btn-save-story").innerText = isSaved ? "✓ Salvo" : "🔖 Salvar";
+
+        document.getElementById("modal-body").innerHTML = `
+            <div class="reader-cat">${currentStory.category}</div>
+            <h1 class="reader-title">${currentStory.title}</h1>
+            <div class="credits-box">
+                <div><strong>Banda / Artista:</strong> ${currentStory.artist}</div>
+                <div><strong>Autor(es):</strong> ${currentStory.authors}</div>
+            </div>
+            <div class="reader-section-label">A História na Letra</div>
+            <p class="reader-body">${currentStory.story}</p>
+            <div class="reflection-box">
+                <div class="reflection-title">✨ Ponto para Refletir</div>
+                <p class="reflection-text">"${currentStory.reflection}"</p>
+            </div>
+        `;
+
+        document.getElementById("story-modal").classList.add("open");
+    }
+
+    function closeModal() {
+        document.getElementById("story-modal").classList.remove("open");
+        renderSaved();
+    }
+
+    function toggleSaveCurrent() {
+        if (!currentStory) return;
+        const idx = savedIds.indexOf(currentStory.id);
+        if (idx > -1) {
+            savedIds.splice(idx, 1);
+            document.getElementById("btn-save-story").innerText = "🔖 Salvar";
+        } else {
+            savedIds.push(currentStory.id);
+            document.getElementById("btn-save-story").innerText = "✓ Salvo";
+        }
+        localStorage.setItem("saved_music_stories", JSON.stringify(savedIds));
+    }
+
+    function shareCurrent() {
+        if (!currentStory) return;
+        const text = `🎵 *${currentStory.title}* (${currentStory.artist})
+
+"${currentStory.reflection}"
+
+Lido no app Histórias nas Entrelinhas.`;
+        if (navigator.share) {
+            navigator.share({ title: currentStory.title, text: text });
+        } else {
+            navigator.clipboard.writeText(text);
+            alert("Reflexão copiada para a área de transferência!");
+        }
+    }
+
+    function switchTab(tab, btn) {
+        document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        document.getElementById(`tab-${tab}`).classList.add("active");
+        btn.classList.add("active");
+
+        if (tab === "saved") renderSaved();
+        if (tab === "packages") renderPackages();
+    }
+
+    renderFreeStories();
+    renderPackages();
+</script>
+</body>
+</html>
